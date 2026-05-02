@@ -1,16 +1,41 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+const helmet = require("helmet");
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express();
+
+app.use(
+  helmet.contentSecurityPolicy({
+    directives: {
+      defaultSrc: ["'self'"],
+      connectSrc: [
+        "'self'",
+        "http://localhost:5000",
+        "https://polling-station-api.vercel.app"
+      ],
+    },
+  })
+);
+
+app.get("/.well-known/appspecific/com.chrome.devtools.json", (req, res) => {
+  res.json({});
+});
+
 
 const port = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
 
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_SECRET}@cluster0.ikm2v.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+// const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_SECRET}@cluster0.3xigtmm.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_SECRET}@cluster0.3xigtmm.mongodb.net/?appName=Cluster0`;
+                          
+console.log("DB USER:", process.env.DB_USER);
+console.log("DB PASS:", process.env.DB_SECRET);
+
+console.log("DB URI VALUE:", uri);
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -27,11 +52,11 @@ async function run() {
     await client.connect();
     // Send a ping to confirm a successful connection
 
-    const projectCollection = client.db("myPortfolio").collection("projects");
-    const technologyCollection = client.db("myPortfolio").collection("technologies");
-    const serviceCollection = client.db("myPortfolio").collection("services");
-    const educationCollection = client.db("myPortfolio").collection("educations");
-    const experienceCollection = client.db("myPortfolio").collection("experiences");
+    const projectCollection = client.db("my_Portfolio_db").collection("projects");
+    const technologyCollection = client.db("my_Portfolio_db").collection("technologies");
+    const serviceCollection = client.db("my_Portfolio_db").collection("services");
+    const educationCollection = client.db("my_Portfolio_db").collection("educations");
+    const experienceCollection = client.db("my_Portfolio_db").collection("experiences");
     
       // project route
       app.post("/projects", async (req, res) => {
@@ -170,10 +195,9 @@ async function run() {
         res.send(result);
       });
 
-
-
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
@@ -182,13 +206,10 @@ async function run() {
 // run().catch(console.dir);
 run().catch((error) => console.log(error));
 
-
-
-
 app.get("/", (req, res) => {
     res.send("my-portfolio Server is Running");
   });
   
   app.listen(port, () => {
-    console.log(`my-portfolio Server is Running on ${port}`);
+    console.log(`portfolio Server is Running on ${port}`);
   });
