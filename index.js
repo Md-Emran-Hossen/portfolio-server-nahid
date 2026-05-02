@@ -19,6 +19,7 @@ app.use(
   })
 );
 
+
 app.get("/.well-known/appspecific/com.chrome.devtools.json", (req, res) => {
   res.json({});
 });
