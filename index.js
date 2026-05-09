@@ -60,6 +60,7 @@ async function run() {
     const educationCollection = client.db("my_Portfolio_db").collection("educations");
     const experienceCollection = client.db("my_Portfolio_db").collection("experiences");
     
+    
       // project route
       app.post("/projects", async (req, res) => {
         const projects = req.body;
