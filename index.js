@@ -13,7 +13,7 @@ app.use(
       connectSrc: [
         "'self'",
         "http://localhost:5000",
-        "https://polling-station-api.vercel.app"
+        "https://my-portfolio-api.vercel.app"
       ],
     },
   })
@@ -30,12 +30,14 @@ const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_SECRET}@cluster0.3xigtmm.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_SECRET}@cluster0.3xigtmm.mongodb.net/?appName=Cluster0`;
-                          
+
+// const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_SECRET}@cluster0.3xigtmm.mongodb.net/?appName=Cluster0`;
+
+// mongodb+srv://<db_username>:<db_password>@cluster0.ikm2v.mongodb.net/?appName=Cluster0
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_SECRET}@cluster0.ikm2v.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`; 
+
 console.log("DB USER:", process.env.DB_USER);
 console.log("DB PASS:", process.env.DB_SECRET);
-
 console.log("DB URI VALUE:", uri);
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -51,7 +53,9 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
+    
     await client.connect();
+
     // Send a ping to confirm a successful connection
 
     const projectCollection = client.db("my_Portfolio_db").collection("projects");
@@ -198,6 +202,7 @@ async function run() {
         res.send(result);
       });
 
+    // Comment out before vercel hosting.
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
     
